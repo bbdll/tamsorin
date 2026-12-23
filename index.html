@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tamsorin</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Tamsorin">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="5.5" y="6.5" width="9" height="7" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M16 18.5 20.5 14 25 18.5 20.5 23Z" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M14.5 10h4.5v8.5" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>
+        <span class="brand-name">Tamsorin</span>
+      </a>
+      <input class="doc-name" id="doc-name" type="text" value="Print job" aria-label="Diagram name">
+      <nav class="menus" aria-label="Editor">
+        <div class="menu" data-menu="file">
+          <button type="button" aria-haspopup="true">File</button>
+          <div class="menu-panel" role="menu">
+            <button type="button" data-act="new">New <kbd>⌘N</kbd></button>
+            <button type="button" data-act="open">Open <kbd>⌘O</kbd></button>
+            <button type="button" data-act="save">Save JSON <kbd>⌘S</kbd></button>
+            <button type="button" data-act="export-svg">Export SVG</button>
+            <button type="button" data-act="export-png1">Export PNG 1x</button>
+            <button type="button" data-act="export-png2">Export PNG 2x</button>
+          </div>
+        </div>
+        <div class="menu" data-menu="edit">
+          <button type="button" aria-haspopup="true">Edit</button>
+          <div class="menu-panel" role="menu">
+            <button type="button" data-act="undo">Undo <kbd>⌘Z</kbd></button>
+            <button type="button" data-act="redo">Redo <kbd>⇧⌘Z</kbd></button>
+            <button type="button" data-act="copy">Copy <kbd>⌘C</kbd></button>
+            <button type="button" data-act="paste">Paste <kbd>⌘V</kbd></button>
+            <button type="button" data-act="dup">Duplicate <kbd>⌘D</kbd></button>
+            <button type="button" data-act="delete">Delete <kbd>⌫</kbd></button>
+            <button type="button" data-act="group">Group <kbd>⌘G</kbd></button>
+            <button type="button" data-act="ungroup">Ungroup <kbd>⇧⌘G</kbd></button>
+          </div>
+        </div>
+        <div class="menu" data-menu="view">
+          <button type="button" aria-haspopup="true">View</button>
+          <div class="menu-panel" role="menu">
+            <button type="button" data-act="fit">Fit diagram <kbd>⌘0</kbd></button>
+            <button type="button" data-act="zoom-in">Zoom in <kbd>⌘+</kbd></button>
+            <button type="button" data-act="zoom-out">Zoom out <kbd>⌘-</kbd></button>
+            <button type="button" data-act="toggle-grid">Dot grid</button>
+            <button type="button" data-act="toggle-snap">Snap</button>
+          </div>
+        </div>
+        <div class="menu" data-menu="insert">
+          <button type="button" aria-haspopup="true">Insert</button>
+          <div class="menu-panel" role="menu">
+            <button type="button" data-act="tpl-flowchart">Flowchart</button>
+            <button type="button" data-act="tpl-architecture">Simple architecture</button>
+            <button type="button" data-act="tpl-decision">Decision tree</button>
+          </div>
+        </div>
+      </nav>
+      <div class="top-spacer"></div>
+      <button class="icon-btn inspect-toggle" type="button" id="inspect-toggle" aria-pressed="false">Inspector</button>
+      <button class="icon-btn" type="button" data-act="undo" title="Undo">Undo</button>
+      <button class="icon-btn" type="button" data-act="redo" title="Redo">Redo</button>
+      <button class="icon-btn" type="button" data-act="zoom-out" aria-label="Zoom out">−</button>
+      <span class="zoom-readout" id="zoom-readout">100%</span>
+      <button class="icon-btn" type="button" data-act="zoom-in" aria-label="Zoom in">+</button>
+      <button class="icon-btn" type="button" data-act="fit">Fit</button>
+      <button class="icon-btn" type="button" data-act="shortcuts" title="Keyboard shortcuts">?</button>
+    </header>
+
+    <div class="workspace">
+      <aside class="palette" aria-label="Shape palette">
+        <p class="panel-label">Shapes</p>
+        <div class="palette-grid" id="palette"></div>
+        <p class="hint">Drag onto the canvas, or click a shape then click to place. Drag an edge dot to connect.</p>
+      </aside>
+
+      <main class="canvas-wrap" id="canvas-wrap">
+        <svg id="stage" xmlns="http://www.w3.org/2000/svg" aria-label="Diagram canvas"></svg>
+        <div class="reg tl" aria-hidden="true"></div>
+        <div class="reg tr" aria-hidden="true"></div>
+        <div class="reg bl" aria-hidden="true"></div>
+        <div class="reg br" aria-hidden="true"></div>
+        <textarea class="text-editor" id="text-editor" hidden></textarea>
+      </main>
+
+      <aside class="inspector" id="inspector" aria-label="Inspector"></aside>
+    </div>
+
+    <footer class="statusbar">
+      <span id="status-count">0 shapes</span>
+      <span id="status-sel">Nothing selected</span>
+      <span>Grid <span class="mono" id="status-grid">on</span></span>
+      <span>Snap <span class="mono" id="status-snap">on</span></span>
+      <span id="status-msg"></span>
+    </footer>
+  </div>
+
+  <div class="overlay" id="shortcuts" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="dialog">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <table class="shortcut-table">
+        <tr><td>Pan</td><td>Space + drag, middle mouse</td></tr>
+        <tr><td>Zoom</td><td>Wheel, pinch, ⌘+ / ⌘-</td></tr>
+        <tr><td>Fit diagram</td><td>⌘0</td></tr>
+        <tr><td>Select all</td><td>⌘A</td></tr>
+        <tr><td>Nudge</td><td>Arrow keys</td></tr>
+        <tr><td>Edit text</td><td>Double-click, Enter</td></tr>
+        <tr><td>Undo / redo</td><td>⌘Z / ⇧⌘Z</td></tr>
+        <tr><td>Copy, paste, duplicate</td><td>⌘C, ⌘V, ⌘D</td></tr>
+        <tr><td>Group / ungroup</td><td>⌘G / ⇧⌘G</td></tr>
+        <tr><td>Bring forward / send back</td><td>⌘] / ⌘[</td></tr>
+        <tr><td>Delete</td><td>Backspace, Delete</td></tr>
+        <tr><td>Save / open</td><td>⌘S / ⌘O</td></tr>
+        <tr><td>Shortcuts</td><td>?</td></tr>
+        <tr><td>Cancel</td><td>Escape</td></tr>
+      </table>
+      <div class="dialog-actions">
+        <button class="icon-btn" type="button" data-act="close-shortcuts">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <input id="file-open" type="file" accept="application/json,.json" hidden>
+  <pre id="selftest-out"></pre>
+
+  <script src="js/geom.js"></script>
+  <script src="js/doc.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/selftest.js"></script>
+</body>
+</html>
